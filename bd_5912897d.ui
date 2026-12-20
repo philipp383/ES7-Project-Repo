@@ -1,0 +1,29 @@
+{
+   "ActiveEmotionalView":"Default View",
+   "Addressing View_Layers":"/aclk_0_1:false|/aresetn_0_1:false|",
+   "Addressing View_ScaleFactor":"1.25",
+   "Addressing View_TopLeft":"-274,-116",
+   "Default View_Layers":"/aclk_0_1:true|/aresetn_0_1:true|",
+   "Default View_ScaleFactor":"1.25",
+   "Default View_TopLeft":"-278,-318",
+   "Display-PortTypeClock":"true",
+   "Display-PortTypeReset":"true",
+   "ExpandedHierarchyInLayout":"",
+   "guistr":"# # String gsaved with Nlview 7.8.0 2024-04-26 e1825d835c VDI=44 GEI=38 GUI=JA:21.0
+#  -string -flagsOSRD
+preplace port M00_AXI_0 -pg 1 -lvl 2 -x 290 -y -130 -defaultsOSRD
+preplace port S00_AXI_0 -pg 1 -lvl 0 -x -20 -y -170 -defaultsOSRD
+preplace port S01_AXI_0 -pg 1 -lvl 0 -x -20 -y -140 -defaultsOSRD
+preplace port port-id_aclk_0 -pg 1 -lvl 0 -x -20 -y -110 -defaultsOSRD
+preplace port port-id_aresetn_0 -pg 1 -lvl 0 -x -20 -y -80 -defaultsOSRD
+preplace inst smartconnect_0 -pg 1 -lvl 1 -x 140 -y -130 -defaultsOSRD
+preplace netloc aclk_0_1 1 0 1 0J -120n
+preplace netloc aresetn_0_1 1 0 1 0J -100n
+preplace netloc smartconnect_0_M00_AXI 1 1 1 N -130
+preplace netloc S00_AXI_0_1 1 0 1 0J -170n
+preplace netloc S01_AXI_0_1 1 0 1 NJ -140
+levelinfo -pg 1 -20 140 290
+pagesize -pg 1 -db -bbox -sgen -140 -220 410 180
+"
+}
+0
