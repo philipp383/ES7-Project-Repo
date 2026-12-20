@@ -3,7 +3,7 @@
 // Company: 
 // Engineer: 
 // 
-// Create Date: 23.02.2026 20:43:19
+// Create Date: 17.12.2026 04:02:06
 // Design Name: 
 // Module Name: Value_Packer
 // Project Name: 
@@ -21,21 +21,21 @@
 
 
 module Value_Packer(
-    input clk, reset, ready,
-    input [10:0] count,
-    input signed [31:0] val_A, val_B,
-    output signed [31:0] diag,
-    output signed [256*32-1:0] upper_vals, lower_vals
+    input clk, reset, en_a, valid, set_up,
+    input [2:0] addr,
+    input [63:0] in,
+    output [31:0] diag,
+    output [4*32-1:0] upper_vals, lower_vals
     );
     
+    parameter now = 2'b10;
+ 
     
-    parameter d_valid = 11'b11101111110;
-    parameter start = 11'b11011111110;
+    reg [1:0] go;
+    reg [31:0] d_temp, diagonal;
+    reg [4*32-1:0] up_temp, low_temp, upper, lower;
     
-    reg signed [31:0] d_temp, diagonal;
-    reg signed [256*32-1:0] up_temp, low_temp, upper, lower;
-    
-    reg [7:0] up_i, low_i;
+    reg [2:0] up_i, low_i;
     
     
     // handles loading individual sparse value pairs into output buses
@@ -43,35 +43,42 @@ module Value_Packer(
     
     always @ (posedge clk) begin
         if (reset) begin
-            upper <= {256*32{1'b0}};
-            lower <= {256*32{1'b0}};
-            up_temp <= {256*32{1'b0}};
-            low_temp <= {256*32{1'b0}};
+            upper <= 0;
+            lower <= 0;
+            up_temp <= 0;
+            low_temp <= 0;
             d_temp <= 32'sd0;
             diagonal <= 32'sd0;
-            low_i <= 8'b0;
-            up_i <= 8'b0;
+            low_i <= 3'b0;
+            up_i <= 3'b0;
+            go <= 2'b0;
         end
-        else if (ready) begin
-            upper <= up_temp;
-            lower <= low_temp;
-            diagonal <= d_temp;
-            low_i <= 8'b0;
-            up_i <= 8'b0;
+        else if (en_a && !set_up) begin
+            if (go == now) begin
+                upper <= up_temp;
+                lower <= low_temp;
+                diagonal <= d_temp;
+                low_i <= 3'b0;
+                up_i <= 3'b0;
+                go <= go + 1'b1;
+            end
+            else if (go < now)
+                go <= go + 1'b1;
         end
-        else if (count >= start) begin
-            if (count < d_valid) begin
-                low_temp[low_i*32 +: 32] <= val_A;
-                low_temp[(low_i+1'b1)*32 +: 32] <= val_B;
-                low_i <= low_i + 8'd2;
+        else if (valid) begin
+            go <= 2'b00;
+            if (addr < 3'd2) begin
+                low_temp[low_i*32 +: 32] <= in[63:32];
+                low_temp[(low_i+1'b1)*32 +: 32] <= in[31:0];
+                low_i <= low_i + 3'd2;
             end
-            else if (count == d_valid) begin
-                d_temp <= val_B;
+            else if (addr == 3'd2) begin
+                d_temp <= in[31:0];
             end
-            else if (count > d_valid) begin
-                up_temp[up_i*32 +: 32] <= val_A;
-                up_temp[(up_i+1'b1)*32 +: 32] <= val_B;
-                up_i <= up_i + 8'd2;
+            else if (addr > 3'd2 && addr <= 3'd5) begin
+                up_temp[up_i*32 +: 32] <= in[63:32];
+                up_temp[(up_i+1'b1)*32 +: 32] <= in[31:0];
+                up_i <= up_i + 3'd2;
             end
         end
     end

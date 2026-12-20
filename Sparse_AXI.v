@@ -3,7 +3,7 @@
 // Company: 
 // Engineer: 
 // 
-// Create Date: 19.12.2026 12:00:43
+// Create Date: 16.12.2026 21:27:03
 // Design Name: 
 // Module Name: Sparse_AXI
 // Project Name: 
@@ -25,19 +25,19 @@ module Sparse_AXI(
     input aresetn, calib, arready, rvalid, rlast, // AXI stuff separated for my sake
     input [1:0] rresp,
     output arvalid, rready, ena, wea,
-    output [8:0] addra,
+    output [2:0] addra,
     output [7:0] arlen,
     output [31:0] araddr    
     );
     
-    parameter limit = 10'd257; //limit to amount of writes into bram
-    parameter init = 8'd255; //burst no. for majority of entries
-    parameter final = 8'b0; // additional burst for final entry
+    parameter limit = 4'b101; //limit to amount of writes into bram
+    parameter init = 8'b00000011; //burst no. for majority of entries
+    parameter final = 8'b00000000; // additional burst for final entry
     
     
     reg ar_valid, r_ready, asserted, pre, done, last, busy;
-    reg [8:0] addr_a;
-    reg [9:0] count;
+    reg [2:0] addr_a;
+    reg [3:0] count;
     reg [7:0] ar_len, rest;
     reg [31:0] ar_addr;
     
@@ -53,10 +53,10 @@ module Sparse_AXI(
             
             
             ar_len <= final;
-            addr_a <= 9'b000;
-            count <= 10'b0000;
-            ar_addr <= 32'h01000000;
-
+            addr_a <= 3'b000;
+            count <= 4'b0000;
+            ar_addr <= 32'h00100000;
+            
         end
         else if (calib) begin
             if (!set_up)
@@ -79,7 +79,7 @@ module Sparse_AXI(
                     if (arready && ar_valid) begin
                         ar_valid <= 1'b0;
                         asserted <= 1'b1;
-                        ar_addr <= ar_addr + 32'd2048; //I'll have to change this eventually, but suffices for now. increments for next assertion
+                        ar_addr <= ar_addr + 8 * (ar_len + 1'b1); //I'll have to change this eventually, but suffices for now. increments for next assertion
                         r_ready <= 1'b1;
                     end                                
                 end
@@ -103,7 +103,7 @@ module Sparse_AXI(
             end
             else if (!en_A) begin
                 done <= 1'b0;
-                addr_a <= 9'b0;
+                addr_a <= 3'b0;
             end
         end
     end
@@ -117,4 +117,3 @@ module Sparse_AXI(
     assign addra = addr_a;
 
 endmodule
-

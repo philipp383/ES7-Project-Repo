@@ -1,14 +1,35 @@
+`timescale 1ns / 1ps
+//////////////////////////////////////////////////////////////////////////////////
+// Company: 
+// Engineer: 
+// 
+// Create Date: 17.12.2026 04:11:39
+// Design Name: 
+// Module Name: Dense_Source
+// Project Name: 
+// Target Devices: 
+// Tool Versions: 
+// Description: 
+// 
+// Dependencies: 
+// 
+// Revision:
+// Revision 0.01 - File Created
+// Additional Comments:
+// 
+//////////////////////////////////////////////////////////////////////////////////
+
+
 module Dense_Source(
     input clk, clk_ui, reset, en_A, en_B, ena, wea, set_up,
-    input [8:0] addra,
-    input [9:0] count,
+    input [2:0] addra,
+    input [3:0] count,
     input [63:0] in,
-    output [31:0] diag,
-    output [256*32-1:0] lower, upper
+    output [5*32-1:0] out
     );
     
     wire valid_A, valid_B;
-    wire [513*32-1:0] out_A, out_B, out;
+    wire [5*32-1:0] out_A, out_B;
     
     SET_A_FINAL set_a(
         .clk(clk),
@@ -51,10 +72,5 @@ module Dense_Source(
         .in_B(out_B), //5*32bits
         .out(out) // 5*32bits
     );
-
-
-    assign lower = out[8191:0];
-    assign diag  = out[8223:8192];
-    assign upper = out[16415:8224];
     
 endmodule

@@ -4,7 +4,7 @@
     "xci_name": "BRAM_ASYM_SDP",
     "component_reference": "xilinx.com:ip:blk_mem_gen:8.4",
     "ip_revision": "9",
-    "gen_directory": "../../../../ES7_Final.gen/sources_1/ip/BRAM_ASYM_SDP",
+    "gen_directory": "../../../../Projekt_ES7.gen/sources_1/ip/BRAM_ASYM_SDP",
     "parameters": {
       "component_parameters": {
         "Component_Name": [ { "value": "BRAM_ASYM_SDP", "resolve_type": "user", "usage": "all" } ],
@@ -174,7 +174,7 @@
         "IPCONTEXT": [ { "value": "IP_Flow" } ],
         "IPREVISION": [ { "value": "9" } ],
         "MANAGED": [ { "value": "TRUE" } ],
-        "OUTPUTDIR": [ { "value": "../../../../ES7_Final.gen/sources_1/ip/BRAM_ASYM_SDP" } ],
+        "OUTPUTDIR": [ { "value": "../../../../Projekt_ES7.gen/sources_1/ip/BRAM_ASYM_SDP" } ],
         "SELECTEDSIMMODEL": [ { "value": "" } ],
         "SHAREDDIR": [ { "value": "." } ],
         "SWVERSION": [ { "value": "2024.2" } ],

@@ -24,16 +24,16 @@
 module SET_B_FINAL(
     input clk, clk_ui, reset, en_sig, set_up,
     input wea, ena_sig,
-    input [8:0] addra,
-    input [9:0] count,
+    input [2:0] addra,
+    input [3:0] count,
     input [63:0] in,
     output valid,
-    output [513*32-1:0] out
+    output [5*32-1:0] out
 );
 
-    reg [9:0] addrb, index;
-    wire ena [0:512];
-    wire [31:0] doutb [0:512];
+    reg [3:0] addrb, index;
+    wire ena [0:4];
+    wire [31:0] doutb [0:4];
     reg enb, valid_sig;
     reg [1:0]  delay_a, delay_b;
     
@@ -44,7 +44,7 @@ module SET_B_FINAL(
     
     // rotates BRAM being reloaded
     generate
-        for (k = 0; k < 513; k = k + 1) begin: BRAM_ENABLE
+        for (k = 0; k < 5; k = k + 1) begin: BRAM_ENABLE
             assign ena[k] = (index == k) && ena_sig && ((set_up && en_sig) || (!set_up && !en_sig));
         end
     endgenerate
@@ -52,8 +52,8 @@ module SET_B_FINAL(
     always @ (posedge clk) begin
         if(reset) begin
             enb = 1'b0;
-            addrb = 10'b0;
-            index = 10'b0001;
+            addrb = 4'b0;
+            index = 4'b0001;
             delay_a = 2'b01;
             delay_b = 2'b00;
             valid_sig = 1'b0;
@@ -68,8 +68,8 @@ module SET_B_FINAL(
                             // adjust index when done = 1 (for a full cycle)
                     if (delay_a == 2'b0) begin
                         delay_a = delay_a + 2'b1;
-                        if (index >= 10'd512) //index incremented during inactive port a to target next BRAM
-                            index = 10'b0;
+                        if (index >= 4'b100) //index incremented during inactive port a to target next BRAM
+                            index = 4'b0;
                         else
                             index = index + 1'b1;
                     end
@@ -78,7 +78,7 @@ module SET_B_FINAL(
                 // brauchen wir nicht fürs preloading (im endeffekt alles was in port B reinkommt)
                 enb = 1'b0;
                 delay_b = 1'b0;
-                addrb = 10'b0;
+                addrb = 4'b0;
             end
             else if (en_sig) begin // reading begins
                 enb = 1'b1;
@@ -91,8 +91,8 @@ module SET_B_FINAL(
                 else if (delay_a == 2'b1) begin
                     delay_a = delay_a + 2'b1;
                     
-                    if (index >= 10'd512) //index for writing into next bram
-                        index = 10'b0;
+                    if (index >= 4'b100) //index for writing into next bram
+                        index = 4'b0;
                     else
                         index = index + 1'b1;
                 end
@@ -101,7 +101,7 @@ module SET_B_FINAL(
             end
             else begin // hier writen wir neue Daten --> muss die daten 
                 
-                addrb = 10'b1111111111;
+                addrb = 4'b1111;
                 delay_a = 2'b0;
                 
                 
@@ -117,23 +117,14 @@ module SET_B_FINAL(
         end
     end   
 
-    genvar j;
     
-    generate
-        for (j = 0; j < 513; j = j + 1) begin: BRAM_INIT
-            BRAM_ASYM_SDP BRAM (.clka(clk_ui), .clkb(clk), .ena(ena[j]), .enb(enb), .wea(wea), .addra(addra), .addrb(addrb), .dina(in), .doutb(doutb[j]));
-        end
-    endgenerate
+    BRAM_ASYM_SDP BRAM_1 (.clka(clk_ui), .clkb(clk), .ena(ena[0]), .enb(enb), .wea(wea), .addra(addra), .addrb(addrb), .dina(in), .doutb(doutb[0]));
+    BRAM_ASYM_SDP BRAM_2 (.clka(clk_ui), .clkb(clk), .ena(ena[1]), .enb(enb), .wea(wea), .addra(addra), .addrb(addrb), .dina(in), .doutb(doutb[1]));
+    BRAM_ASYM_SDP BRAM_3 (.clka(clk_ui), .clkb(clk), .ena(ena[2]), .enb(enb), .wea(wea), .addra(addra), .addrb(addrb), .dina(in), .doutb(doutb[2]));
+    BRAM_ASYM_SDP BRAM_4 (.clka(clk_ui), .clkb(clk), .ena(ena[3]), .enb(enb), .wea(wea), .addra(addra), .addrb(addrb), .dina(in), .doutb(doutb[3]));
+    BRAM_ASYM_SDP BRAM_5 (.clka(clk_ui), .clkb(clk), .ena(ena[4]), .enb(enb), .wea(wea), .addra(addra), .addrb(addrb), .dina(in), .doutb(doutb[4]));
 
-    genvar m;
-    
-    generate
-        for (m = 0; m < 513; m = m + 1) begin: OUTPUT_PACKING
-            assign out[(512-m)*32 +: 32] = doutb[m];
-        end
-    endgenerate
-        
     assign valid = valid_sig;
-    
+    assign out = {doutb[0], doutb[1], doutb[2], doutb[3], doutb[4]};
 endmodule
 
