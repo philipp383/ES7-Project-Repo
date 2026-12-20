@@ -1,0 +1,53 @@
+{
+  "dataset": "Salesforce/wikitext",
+  "config": "wikitext-2-raw-v1",
+  "split": "test",
+  "start_line": 0,
+  "model": "allenai/longformer-base-4096",
+  "layer_zero_based": 0,
+  "head_zero_based": 0,
+  "tokenizer_special_tokens_included": true,
+  "sequence_length": 2048,
+  "band_width": 513,
+  "diagonal_index": 256,
+  "actual_value_columns": 64,
+  "hardware_value_columns": 64,
+  "padded_value_columns": 0,
+  "fractional_bits": 16,
+  "quantisation": "nearest, ties to even",
+  "sparse_layout": "row-major; coefficients from negative to positive offset",
+  "packed_sparse_layout": "row-major; pairs high-half first; diagonal low-half",
+  "packed_sparse_row_stride_words": 257,
+  "value_layout": "column-major; col*N+row",
+  "result_layout": "row-major over actual head columns; row*d_real+col",
+  "files": {
+    "sparse_q16_16.mem": {
+      "word_bits": 32,
+      "words": 1050624
+    },
+    "sparse_packed64.mem": {
+      "word_bits": 64,
+      "words": 526336
+    },
+    "value_q16_16.mem": {
+      "word_bits": 32,
+      "words": 131072
+    },
+    "result_q32_32.mem": {
+      "word_bits": 64,
+      "words": 131072
+    },
+    "result_q16_16_sumshift.mem": {
+      "word_bits": 64,
+      "words": 131072
+    },
+    "result_q16_16_productshift.mem": {
+      "word_bits": 64,
+      "words": 131072
+    }
+  },
+  "float_context_max_abs_difference": 1.0424999632441256e-06,
+  "fixed_point_mae": 2.6358383734289245e-05,
+  "fixed_point_rmse": 3.546401053494981e-05,
+  "fixed_point_max_abs_error": 0.0003106871024150387
+}
